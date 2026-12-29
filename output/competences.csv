@@ -1,0 +1,6 @@
+candidat,score_competences,trouvees,manquantes
+C001,85.7,DAX; Documentation; ETL; Excel; Gouvernance; Loi 25; Power BI; Power Query; Python; Qualite des donnees; SQL; Tableaux de bord,Modelisation; Parties prenantes
+C002,0.0,,DAX; Documentation; ETL; Excel; Gouvernance; Loi 25; Modelisation; Parties prenantes; Power BI; Power Query; Python; Qualite des donnees; SQL; Tableaux de bord
+C003,21.4,Modelisation; Python; SQL,DAX; Documentation; ETL; Excel; Gouvernance; Loi 25; Parties prenantes; Power BI; Power Query; Qualite des donnees; Tableaux de bord
+C004,7.1,Excel,DAX; Documentation; ETL; Gouvernance; Loi 25; Modelisation; Parties prenantes; Power BI; Power Query; Python; Qualite des donnees; SQL; Tableaux de bord
+C005,50.0,Documentation; ETL; Gouvernance; Parties prenantes; Power BI; Qualite des donnees; SQL,DAX; Excel; Loi 25; Modelisation; Power Query; Python; Tableaux de bord
