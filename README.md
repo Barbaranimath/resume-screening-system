@@ -2,6 +2,9 @@
 
 **Problème.** Un recruteur reçoit des dizaines de CV pour une offre. Trier à la main est lent et inégal. Ce projet classe des CV **anonymisés** par rapport au texte d'une offre, **explique chaque score** (mots trouvés / mots manquants) et garde l'humain décisionnaire.
 
+## Démo vidéo (1 min 12)
+▶ **[Regarder la démo](demo-video.mp4)** — l'interface marine et or, le classement expliqué et l'audit d'équité, avec narration en français. Le fichier `demo-video.mp4` à la racine de ce dépôt se lit directement dans GitHub en cliquant dessus.
+
 ## Ce que fait la v1 (testée le 29 décembre 2026)
 - Lit une offre (`data/offre.txt`) et des CV synthétiques anonymisés (`data/cv_exemples.csv`, identifiants C001 à C005 seulement — aucune donnée personnelle réelle)
 - Nettoyage du texte, TF-IDF et similarité cosinus, en Python avec la bibliothèque standard seulement
