@@ -1,0 +1,1 @@
+Analyste de donnees et intelligence d'affaires. Python SQL Power BI. Nettoyage et validation de la qualite des donnees, modelisation, tableaux de bord DAX, gouvernance des donnees, documentation, Loi 25. Experience avec Excel Power Query, pipelines ETL, entrepot de donnees. Communication avec les parties prenantes, esprit analytique.
