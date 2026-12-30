@@ -2,6 +2,9 @@
 
 **Problème.** Un recruteur reçoit des dizaines de CV pour une offre. Trier à la main est lent et inégal. Ce projet classe des CV **anonymisés** par rapport au texte d'une offre, **explique chaque score** (mots trouvés / mots manquants) et garde l'humain décisionnaire.
 
+## App en ligne
+▶ **[Essayer l'app en direct](https://bldn3asc3rcrhfzlqbwjnt.streamlit.app/)** — colle une offre, dépose des CV, obtiens le classement expliqué. Aucune donnée n'est conservée.
+
 ## Démo vidéo (1 min 12)
 ▶ **[Regarder la démo](demo-video.mp4)** — l'interface marine et or, le classement expliqué et l'audit d'équité, avec narration en français. Le fichier `demo-video.mp4` à la racine de ce dépôt se lit directement dans GitHub en cliquant dessus.
 
