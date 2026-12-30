@@ -4,149 +4,233 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Resume Screening System — Classement de CV expliqué et auditable</title>
-<meta name="description" content="Outil NLP de classement de CV anonymisés, expliqué compétence par compétence, avec audit d'équité. Par Nimath Barbara Saroukou, analyste de données et gouvernance.">
+<meta name="description" content="Outil NLP open source de classement de CV anonymisés, expliqué compétence par compétence, avec audit d'équité. Par Nimath Barbara Saroukou, développeuse & analyste de données.">
 <style>
   :root{
-    --bg:#faf7f1; --card:#ffffff; --ink:#1b2a3a; --soft:#5c6672; --line:#e7dfd2;
-    --gold:#b08d3e; --gold-soft:#f3ead3; --navy:#14273c;
-    --ok-bg:#e9f4ec; --ok:#2e6b45; --miss-bg:#faecea; --miss:#a4443c;
-    --shadow:0 10px 30px rgba(27,42,58,.08);
+    --bg:#0d1117; --bg2:#010409; --card:#161b22; --card2:#1c2330; --line:#30363d;
+    --ink:#e6edf3; --soft:#8b949e; --green:#3fb950; --blue:#58a6ff; --gold:#d29922;
+    --ok-bg:rgba(63,185,80,.13); --ok:#3fb950; --miss-bg:rgba(248,81,73,.12); --miss:#f8817a;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
-       font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.55}
-  a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
-  header.site{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-  .nav{max-width:1060px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:14px}
-  .mark{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#f3ead3;
-        display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:1.05rem;border:2px solid var(--gold)}
-  .nav .name{font-family:Georgia,"Times New Roman",serif;font-size:1.12rem;font-weight:700}
-  .nav .role{color:var(--soft);font-size:.85rem}
+       font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.6}
+  a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:.92em;background:var(--card2);padding:1px 6px;border-radius:6px}
+  header.site{background:var(--bg2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .nav{max-width:1080px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:12px}
+  .mark{width:36px;height:36px;border-radius:8px;background:var(--card);border:1px solid var(--line);
+        display:flex;align-items:center;justify-content:center;font-family:var(--mono);color:var(--green);font-weight:700}
+  .nav .path{font-family:var(--mono);font-size:.95rem;color:var(--ink)}
+  .nav .path span{color:var(--soft)}
   .nav .sp{flex:1}
-  .nav a.btn{border:1px solid var(--gold);color:var(--gold);padding:7px 14px;border-radius:999px;font-size:.88rem}
-  .nav a.btn:hover{background:var(--gold-soft);text-decoration:none}
-  .hero{max-width:1060px;margin:0 auto;padding:52px 22px 8px;text-align:center}
-  .hero .kicker{letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-size:.78rem;font-weight:700}
-  .hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:2.5rem;margin:12px 0 10px}
-  .hero p{color:var(--soft);max-width:640px;margin:0 auto;font-size:1.05rem}
-  .hero .rule{width:74px;height:2px;background:var(--gold);margin:22px auto 0}
-  main{max-width:1060px;margin:0 auto;padding:26px 22px 10px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:26px 28px;margin-bottom:22px}
+  .nav a.btn{border:1px solid var(--line);color:var(--ink);padding:6px 14px;border-radius:8px;font-size:.88rem;background:var(--card)}
+  .nav a.btn:hover{border-color:var(--soft);text-decoration:none}
+  .hero{max-width:1080px;margin:0 auto;padding:46px 22px 6px;display:grid;grid-template-columns:1.05fr 1fr;gap:34px;align-items:center}
+  .hero .kicker{font-family:var(--mono);color:var(--green);font-size:.85rem}
+  .hero h1{font-size:2.45rem;line-height:1.15;margin:10px 0 12px;font-weight:800;letter-spacing:-.5px}
+  .hero h1 em{font-style:normal;color:var(--blue)}
+  .hero p{color:var(--soft);font-size:1.03rem;margin:0 0 18px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badge{font-family:var(--mono);font-size:.78rem;border:1px solid var(--line);background:var(--card);
+         border-radius:999px;padding:4px 12px;color:var(--soft)}
+  .badge b{color:var(--ink)}
+  .term{background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .term .bar{display:flex;gap:8px;align-items:center;background:var(--card);padding:10px 14px;border-bottom:1px solid var(--line)}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .term .title{margin-left:8px;font-family:var(--mono);font-size:.8rem;color:var(--soft)}
+  .term pre{margin:0;padding:16px 18px;font-family:var(--mono);font-size:.82rem;line-height:1.65;color:#c9d1d9;overflow-x:auto}
+  .term .p{color:var(--green)} .term .n{color:var(--gold)} .term .c{color:var(--soft)}
+  main{max-width:1080px;margin:0 auto;padding:26px 22px 8px}
+  section.blk{margin-bottom:30px}
+  h2.sec{font-family:var(--mono);font-size:1.02rem;color:var(--soft);font-weight:600;margin:0 0 14px}
+  h2.sec::before{content:"# ";color:var(--green)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px 26px}
   .step{display:flex;align-items:center;gap:12px;margin:0 0 14px}
-  .step .n{width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;
-           display:flex;align-items:center;justify-content:center;font-size:.95rem;flex:none}
-  .step h2{font-family:Georgia,serif;font-size:1.28rem;margin:0}
-  textarea{width:100%;min-height:118px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;
-           font:inherit;font-size:.97rem;background:#fffdf9;resize:vertical}
-  textarea:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
-  .drop{border:1.5px dashed #cfc3ab;border-radius:12px;padding:20px;text-align:center;color:var(--soft);background:#fffdf9;cursor:pointer}
-  .drop:hover{border-color:var(--gold)}
-  .drop strong{color:var(--ink)}
-  .check{margin-top:12px;color:var(--soft);font-size:.94rem}
-  .actions{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-  button.go{background:var(--navy);color:#fff;border:none;padding:13px 30px;border-radius:999px;
-            font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
-  button.go:hover{background:#1e3a56}
-  button.ghost{background:none;border:1px solid var(--line);color:var(--soft);padding:12px 20px;border-radius:999px;font:inherit;cursor:pointer}
-  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
-  .metric{background:#fffdf9;border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-align:center}
-  .metric .v{font-family:Georgia,serif;font-size:1.7rem;font-weight:700}
-  .metric .l{color:var(--soft);font-size:.8rem;text-transform:uppercase;letter-spacing:1.2px}
-  .rank{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px;background:#fff}
-  .rank.first{border-color:var(--gold);background:linear-gradient(180deg,#fffdf6,#fff)}
+  .step .n{font-family:var(--mono);background:rgba(63,185,80,.14);color:var(--green);border:1px solid rgba(63,185,80,.4);
+           border-radius:8px;padding:2px 10px;font-size:.9rem}
+  .step h3{margin:0;font-size:1.12rem}
+  textarea{width:100%;min-height:112px;border:1px solid var(--line);border-radius:10px;padding:13px 15px;
+           font-family:var(--mono);font-size:.9rem;background:var(--bg);color:var(--ink);resize:vertical}
+  textarea:focus{outline:2px solid rgba(88,166,255,.5);border-color:var(--blue)}
+  .drop{border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--soft);background:var(--bg);cursor:pointer}
+  .drop:hover{border-color:var(--blue)} .drop strong{color:var(--ink)}
+  .check{margin-top:12px;color:var(--soft);font-size:.93rem;display:block}
+  .actions{margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  button.go{background:var(--green);color:#06280f;border:none;padding:11px 26px;border-radius:8px;
+            font:inherit;font-weight:700;cursor:pointer}
+  button.go:hover{filter:brightness(1.1)}
+  button.ghost{background:var(--card2);border:1px solid var(--line);color:var(--ink);padding:10px 18px;border-radius:8px;font:inherit;cursor:pointer}
+  button.ghost:disabled{opacity:.45;cursor:default}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .metric{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:center}
+  .metric .v{font-family:var(--mono);font-size:1.5rem;font-weight:700;color:var(--ink)}
+  .metric .l{color:var(--soft);font-size:.76rem;text-transform:uppercase;letter-spacing:1px}
+  .rank{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:10px;background:var(--bg)}
+  .rank.first{border-color:var(--gold)}
   .rank .top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-  .rank .cid{font-family:Georgia,serif;font-size:1.3rem;font-weight:700}
-  .rank .medal{font-size:1.15rem}
-  .rank .sc{color:var(--soft);font-size:.93rem} .rank .sc b{color:var(--ink)}
-  .bar{height:8px;background:#efe9db;border-radius:99px;margin:12px 0 6px;overflow:hidden}
-  .bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .7s ease}
-  .lbl{color:var(--soft);font-size:.78rem;text-transform:uppercase;letter-spacing:1px;margin:8px 0 4px}
-  .chip{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.82rem;margin:2px 4px 2px 0}
+  .rank .cid{font-family:var(--mono);font-size:1.15rem;font-weight:700}
+  .rank .sc{color:var(--soft);font-size:.92rem} .rank .sc b{color:var(--ink);font-family:var(--mono)}
+  .bar2{height:8px;background:var(--card2);border-radius:99px;margin:11px 0 4px;overflow:hidden}
+  .bar2 i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .7s ease}
+  .rank.first .bar2 i{background:var(--gold)}
+  .lbl{color:var(--soft);font-size:.74rem;text-transform:uppercase;letter-spacing:1px;margin:8px 0 3px;font-family:var(--mono)}
+  .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;margin:2px 4px 2px 0;font-family:var(--mono)}
   .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.miss{background:var(--miss-bg);color:var(--miss)}
-  .audit{background:var(--navy);color:#eef1f4;border-radius:16px;padding:26px 28px;margin-bottom:22px}
-  .audit h2{font-family:Georgia,serif;margin:0 0 8px;font-size:1.3rem;color:#fff}
-  .audit p{color:#c3ccd5;margin:6px 0}
-  .audit .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
-  .audit .cell{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:14px 16px;text-align:center}
-  .audit .cell .v{font-family:Georgia,serif;font-size:1.5rem;color:#f3d27a;font-weight:700}
-  .audit .cell .l{font-size:.78rem;text-transform:uppercase;letter-spacing:1px;color:#c3ccd5}
-  .gov{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 26px;color:var(--soft);font-size:.97rem}
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .feat .ic{font-size:1.25rem}
+  .feat h3{margin:8px 0 6px;font-size:1.02rem}
+  .feat p{margin:0;color:var(--soft);font-size:.93rem}
+  .pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .pstep{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .pstep .k{font-family:var(--mono);color:var(--green);font-size:.85rem}
+  .pstep h3{margin:6px 0 4px;font-size:.99rem}
+  .pstep p{margin:0;color:var(--soft);font-size:.9rem}
+  .audit{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:22px 26px}
+  .audit h3{margin:0 0 6px;font-size:1.12rem}
+  .audit p{color:var(--soft);margin:6px 0}
+  .audit .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .audit .cell{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
+  .audit .cell .v{font-family:var(--mono);font-size:1.45rem;color:var(--gold);font-weight:700}
+  .audit .cell .l{font-size:.74rem;text-transform:uppercase;letter-spacing:1px;color:var(--soft)}
+  .gov{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 26px;color:var(--soft);font-size:.96rem}
   .gov b{color:var(--ink)}
-  footer{max-width:1060px;margin:0 auto;padding:14px 22px 44px;color:var(--soft);font-size:.9rem;text-align:center}
+  footer{max-width:1080px;margin:0 auto;padding:10px 22px 42px;color:var(--soft);font-size:.9rem;
+         display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
   .hidden{display:none}
-  @media (max-width:720px){ .metrics{grid-template-columns:1fr 1fr} .audit .grid{grid-template-columns:1fr}
-    .gov{grid-template-columns:1fr} .hero h1{font-size:2rem} .nav .role{display:none} }
+  @media (max-width:860px){ .hero{grid-template-columns:1fr} .feats,.pipe{grid-template-columns:1fr}
+    .metrics{grid-template-columns:1fr 1fr} .audit .grid{grid-template-columns:1fr} .gov{grid-template-columns:1fr}
+    .hero h1{font-size:2rem} .nav .path span{display:none} }
 </style>
 </head>
 <body>
 <header class="site">
   <div class="nav">
-    <div class="mark">BS</div>
-    <div>
-      <div class="name">Nimath Barbara Saroukou</div>
-      <div class="role">Analyste de données &amp; gouvernance</div>
-    </div>
+    <div class="mark">&gt;_</div>
+    <div class="path">Barbaranimath <span>/</span> resume-screening-system</div>
     <div class="sp"></div>
-    <a class="btn" href="https://github.com/Barbaranimath/resume-screening-system">GitHub</a>
+    <a class="btn" href="https://github.com/Barbaranimath/resume-screening-system">★ GitHub</a>
     <a class="btn" href="https://portfolio-ashy-nine-41.vercel.app/projects/resume-screening-system">Portfolio</a>
   </div>
 </header>
 
 <section class="hero">
-  <div class="kicker">Projet NLP · Gouvernance · Loi 25</div>
-  <h1>Resume Screening System</h1>
-  <p>Un classement de CV <strong>anonymisés</strong>, expliqué compétence par compétence.
-     Le score aide au tri — <strong>la décision reste humaine</strong>. Tout se calcule dans votre navigateur : aucune donnée n'est envoyée ni conservée.</p>
-  <div class="rule"></div>
+  <div>
+    <div class="kicker">$ whoami — développeuse &amp; analyste de données</div>
+    <h1>Resume Screening<br>System <em>v2</em></h1>
+    <p>Un outil NLP open source qui classe des CV <strong style="color:var(--ink)">anonymisés</strong> par rapport à une offre,
+       <strong style="color:var(--ink)">explique chaque score</strong> compétence par compétence et passe un
+       <strong style="color:var(--ink)">audit d'équité</strong>. Le score aide au tri — la décision reste humaine.
+       Tout se calcule dans votre navigateur : aucune donnée n'est envoyée ni conservée.</p>
+    <div class="badges">
+      <span class="badge">langage <b>Python · JavaScript</b></span>
+      <span class="badge">NLP <b>TF-IDF</b></span>
+      <span class="badge">tests <b>scores vérifiés</b></span>
+      <span class="badge">licence <b>open source</b></span>
+      <span class="badge">statut <b style="color:var(--green)">● en ligne</b></span>
+    </div>
+  </div>
+  <div class="term">
+    <div class="bar"><span class="dot" style="background:#f85149"></span><span class="dot" style="background:#d29922"></span><span class="dot" style="background:#3fb950"></span><span class="title">bash — screening.py (version Python)</span></div>
+    <pre><span class="p">$</span> python screening.py
+<span class="c"># offre : data/offre.txt · CV : data/cv_exemples.csv</span>
+C001  <span class="n">67.3</span>/100  trouves: power, bord, dax,
+       tableaux, query, loi, nettoyage, excel
+C005  <span class="n">44.3</span>/100  trouves: power, parties,
+       prenantes, pipelines, gouvernance, etl
+C003  <span class="n">18.1</span>/100  trouves: modelisation,
+       communication, python, validation, sql
+C004  <span class="n">3.7</span>/100   trouves: excel
+C002  <span class="n">0.0</span>/100   trouves: —
+
+<span class="p">✓</span> Classement ecrit dans output/classement.csv</pre>
+  </div>
 </section>
 
 <main>
-  <div class="card">
-    <div class="step"><div class="n">1</div><h2>Collez le texte de l'offre d'emploi</h2></div>
-    <textarea id="job"></textarea>
-    <div class="step" style="margin-top:24px"><div class="n">2</div><h2>Déposez les CV</h2></div>
-    <div class="drop" id="drop"><strong>Cliquez ou glissez vos fichiers ici</strong><br>
-      .txt (un CV par fichier) ou un .csv avec les colonnes <em>id</em> et <em>texte</em> — identifiants anonymisés seulement.
-      <input type="file" id="files" accept=".txt,.csv" multiple class="hidden">
+  <section class="blk">
+    <h2 class="sec">demo-live</h2>
+    <div class="card">
+      <div class="step"><span class="n">step 1</span><h3>Collez le texte de l'offre d'emploi</h3></div>
+      <textarea id="job"></textarea>
+      <div class="step" style="margin-top:22px"><span class="n">step 2</span><h3>Déposez les CV</h3></div>
+      <div class="drop" id="drop"><strong>Cliquez ou glissez vos fichiers ici</strong><br>
+        .txt (un CV par fichier) ou un .csv avec les colonnes <code>id</code> et <code>texte</code> — identifiants anonymisés seulement.
+        <input type="file" id="files" accept=".txt,.csv" multiple class="hidden">
+      </div>
+      <label class="check"><input type="checkbox" id="examples" checked> Utiliser les 5 CV synthétiques d'exemple</label>
+      <div class="actions">
+        <button class="go" id="run">▶ Classer les CV</button>
+        <button class="ghost" id="dl" disabled>Télécharger le classement (CSV)</button>
+        <span id="note" style="color:var(--soft);font-size:.9rem"></span>
+      </div>
     </div>
-    <label class="check"><input type="checkbox" id="examples" checked> Utiliser les 5 CV synthétiques d'exemple</label>
-    <div class="actions">
-      <button class="go" id="run">Classer les CV</button>
-      <button class="ghost" id="dl" disabled>Télécharger le classement (CSV)</button>
-      <span id="note" style="color:var(--soft);font-size:.9rem"></span>
-    </div>
-  </div>
+  </section>
 
   <div id="results"></div>
 
-  <section class="audit">
-    <h2>Audit d'équité intégré</h2>
-    <p>Le scoreur ne reçoit <strong>jamais</strong> d'attribut de groupe. Après le classement, on vérifie sur des paires de CV
-       synthétiques au contenu équivalent (mêmes compétences, ordre différent) qu'aucun écart systématique n'apparaît.
-       L'audit ci-dessous est recalculé en direct avec l'offre saisie plus haut.</p>
-    <div class="grid">
-      <div class="cell"><div class="v" id="mA">—</div><div class="l">Score moyen · groupe A</div></div>
-      <div class="cell"><div class="v" id="mB">—</div><div class="l">Score moyen · groupe B</div></div>
-      <div class="cell"><div class="v" id="mGap">—</div><div class="l">Écart moyen (points)</div></div>
+  <section class="blk">
+    <h2 class="sec">fonctionnalités</h2>
+    <div class="feats">
+      <div class="feat"><div class="ic">🧮</div><h3>Score TF-IDF expliqué</h3>
+        <p>Similarité cosinus entre l'offre et chaque CV, décomposée en compétences trouvées et manquantes — jamais une boîte noire.</p></div>
+      <div class="feat"><div class="ic">🧩</div><h3>Taxonomie de compétences</h3>
+        <p>15 compétences métier (Python, SQL, Power BI, gouvernance, Loi 25…) détectées par variantes français / anglais.</p></div>
+      <div class="feat"><div class="ic">⚖️</div><h3>Audit d'équité</h3>
+        <p>Paires de CV équivalents notées sans aucun attribut de groupe, puis comparées : écart moyen de 0,6 point.</p></div>
+      <div class="feat"><div class="ic">🔒</div><h3>100 % local</h3>
+        <p>Le calcul tourne dans le navigateur du visiteur. Aucun serveur, aucun envoi, aucune conservation — esprit Loi 25.</p></div>
+      <div class="feat"><div class="ic">📥</div><h3>Entrées libres</h3>
+        <p>Collez n'importe quelle offre, déposez des .txt ou un .csv, exportez le classement en CSV.</p></div>
+      <div class="feat"><div class="ic">🐍</div><h3>Double implémentation</h3>
+        <p>Version Python d'origine (bibliothèque standard seulement) et portage JavaScript — résultats identiques, vérifiés.</p></div>
     </div>
-    <p id="selRate" style="margin-top:14px"></p>
-    <p style="font-size:.88rem">Échantillon de démonstration (4 paires) : il illustre la méthode, il ne prouve pas l'équité d'un système réel.</p>
   </section>
 
-  <div class="card">
-    <div class="step"><div class="n">✓</div><h2>Gouvernance — la signature du projet</h2></div>
-    <div class="gov">
-      <div><b>Anonymisation d'abord</b> — aucun nom, courriel ou trait protégé n'entre dans le score.</div>
-      <div><b>Explicabilité</b> — chaque score montre les compétences trouvées et manquantes.</div>
-      <div><b>Audit d'équité</b> — l'attribut de groupe sert uniquement à vérifier, jamais à noter.</div>
-      <div><b>Vie privée</b> — traitement 100 % local dans le navigateur, rien n'est conservé (esprit Loi 25).</div>
+  <section class="blk">
+    <h2 class="sec">comment-ça-marche</h2>
+    <div class="pipe">
+      <div class="pstep"><div class="k">01 · ingest</div><h3>Anonymiser</h3><p>Les CV entrent sous identifiants neutres (C001, C002…). Aucune donnée personnelle.</p></div>
+      <div class="pstep"><div class="k">02 · tokenize</div><h3>Nettoyer</h3><p>Minuscules, tokenisation, retrait des mots vides français.</p></div>
+      <div class="pstep"><div class="k">03 · score</div><h3>Classer</h3><p>TF-IDF + cosinus pour le score global, taxonomie pour le score compétences.</p></div>
+      <div class="pstep"><div class="k">04 · audit</div><h3>Vérifier</h3><p>Comparaison inter-groupes sur paires équivalentes, attribut jamais donné au scoreur.</p></div>
     </div>
-  </div>
+  </section>
+
+  <section class="blk">
+    <h2 class="sec">audit-d-équité</h2>
+    <div class="audit">
+      <h3>⚖️ L'équité se vérifie, elle ne se déclare pas</h3>
+      <p>Le scoreur ne reçoit <strong style="color:var(--ink)">jamais</strong> d'attribut de groupe. Après le classement, on vérifie sur des paires de CV
+         synthétiques au contenu équivalent (mêmes compétences, ordre différent) qu'aucun écart systématique n'apparaît.
+         L'audit ci-dessous est recalculé en direct avec l'offre saisie plus haut.</p>
+      <div class="grid">
+        <div class="cell"><div class="v" id="mA">—</div><div class="l">Score moyen · groupe A</div></div>
+        <div class="cell"><div class="v" id="mB">—</div><div class="l">Score moyen · groupe B</div></div>
+        <div class="cell"><div class="v" id="mGap">—</div><div class="l">Écart moyen (points)</div></div>
+      </div>
+      <p id="selRate" style="margin-top:14px"></p>
+      <p style="font-size:.88rem">Échantillon de démonstration (4 paires) : il illustre la méthode, il ne prouve pas l'équité d'un système réel.</p>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h2 class="sec">gouvernance</h2>
+    <div class="card">
+      <div class="gov">
+        <div><b>Anonymisation d'abord</b> — aucun nom, courriel ou trait protégé n'entre dans le score.</div>
+        <div><b>Explicabilité</b> — chaque score montre les compétences trouvées et manquantes.</div>
+        <div><b>Audit d'équité</b> — l'attribut de groupe sert uniquement à vérifier, jamais à noter.</div>
+        <div><b>Vie privée</b> — traitement 100 % local dans le navigateur, rien n'est conservé (esprit Loi 25).</div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
-  Conçu et développé par Nimath Barbara Saroukou · Python (version d'origine) et JavaScript (cette démo web) ·
-  <a href="https://github.com/Barbaranimath/resume-screening-system">Code source sur GitHub</a>
+  <div>© 2026 Nimath Barbara Saroukou — conçu, codé et déployé par elle-même.</div>
+  <div><a href="https://github.com/Barbaranimath/resume-screening-system">Code source</a> · <a href="https://portfolio-ashy-nine-41.vercel.app">Portfolio</a> · <a href="https://bldn3asc3rcrhfzlqbwjnt.streamlit.app/">Version Streamlit</a></div>
 </footer>
 <script>
 "use strict";
@@ -285,7 +369,7 @@ function run(){
   }).sort((a, b) => b.g - a.g);
   const avg = rows.reduce((x, r) => x + r.g, 0) / rows.length;
   const medals = ["🥇", "🥈", "🥉"];
-  let html = '<div class="card"><div class="step"><div class="n">3</div><h2>Classement expliqué</h2></div>'
+  let html = '<section class="blk"><h2 class="sec">résultats</h2><div class="card"><div class="step"><span class="n">step 3</span><h3>Classement expliqué</h3></div>'
     + '<div class="metrics">'
     + '<div class="metric"><div class="v">' + rows.length + '</div><div class="l">CV classés</div></div>'
     + '<div class="metric"><div class="v">' + fmt(rows[0].g) + ' / 100</div><div class="l">Meilleur score · ' + esc(rows[0].id) + '</div></div>'
@@ -295,11 +379,11 @@ function run(){
       + '<span class="medal">' + (medals[i] || "▸") + '</span><span class="cid">' + esc(r.id) + '</span>'
       + '<span class="sc">Score global <b>' + fmt(r.g) + ' / 100</b></span>'
       + '<span class="sc">Compétences <b>' + fmt(r.s) + ' / 100</b></span></div>'
-      + '<div class="bar"><i style="width:' + r.g + '%"></i></div>'
+      + '<div class="bar2"><i style="width:' + r.g + '%"></i></div>'
       + '<div class="lbl">Trouvées</div><div>' + (r.found.map(s => '<span class="chip ok">' + esc(s) + '</span>').join("") || '<span class="chip miss">aucune</span>') + '</div>'
       + '<div class="lbl">Manquantes</div><div>' + r.missing.map(s => '<span class="chip miss">' + esc(s) + '</span>').join("") + '</div></div>';
   });
-  html += "</div>";
+  html += "</div></section>";
   $("results").innerHTML = html;
   lastCSV = "candidat,score_global,score_competences,trouvees,manquantes\n" + rows.map(r =>
     r.id + "," + r.g + "," + r.s + ',"' + r.found.join(", ") + '","' + r.missing.join(", ") + '"').join("\n");
