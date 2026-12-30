@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume Screening System — Classement de CV expliqué et auditable</title>
+<meta name="description" content="Outil NLP de classement de CV anonymisés, expliqué compétence par compétence, avec audit d'équité. Par Nimath Barbara Saroukou, analyste de données et gouvernance.">
+<style>
+  :root{
+    --bg:#faf7f1; --card:#ffffff; --ink:#1b2a3a; --soft:#5c6672; --line:#e7dfd2;
+    --gold:#b08d3e; --gold-soft:#f3ead3; --navy:#14273c;
+    --ok-bg:#e9f4ec; --ok:#2e6b45; --miss-bg:#faecea; --miss:#a4443c;
+    --shadow:0 10px 30px rgba(27,42,58,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.55}
+  a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
+  header.site{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .nav{max-width:1060px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:14px}
+  .mark{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#f3ead3;
+        display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:1.05rem;border:2px solid var(--gold)}
+  .nav .name{font-family:Georgia,"Times New Roman",serif;font-size:1.12rem;font-weight:700}
+  .nav .role{color:var(--soft);font-size:.85rem}
+  .nav .sp{flex:1}
+  .nav a.btn{border:1px solid var(--gold);color:var(--gold);padding:7px 14px;border-radius:999px;font-size:.88rem}
+  .nav a.btn:hover{background:var(--gold-soft);text-decoration:none}
+  .hero{max-width:1060px;margin:0 auto;padding:52px 22px 8px;text-align:center}
+  .hero .kicker{letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-size:.78rem;font-weight:700}
+  .hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:2.5rem;margin:12px 0 10px}
+  .hero p{color:var(--soft);max-width:640px;margin:0 auto;font-size:1.05rem}
+  .hero .rule{width:74px;height:2px;background:var(--gold);margin:22px auto 0}
+  main{max-width:1060px;margin:0 auto;padding:26px 22px 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:26px 28px;margin-bottom:22px}
+  .step{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+  .step .n{width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;
+           display:flex;align-items:center;justify-content:center;font-size:.95rem;flex:none}
+  .step h2{font-family:Georgia,serif;font-size:1.28rem;margin:0}
+  textarea{width:100%;min-height:118px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+           font:inherit;font-size:.97rem;background:#fffdf9;resize:vertical}
+  textarea:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
+  .drop{border:1.5px dashed #cfc3ab;border-radius:12px;padding:20px;text-align:center;color:var(--soft);background:#fffdf9;cursor:pointer}
+  .drop:hover{border-color:var(--gold)}
+  .drop strong{color:var(--ink)}
+  .check{margin-top:12px;color:var(--soft);font-size:.94rem}
+  .actions{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  button.go{background:var(--navy);color:#fff;border:none;padding:13px 30px;border-radius:999px;
+            font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+  button.go:hover{background:#1e3a56}
+  button.ghost{background:none;border:1px solid var(--line);color:var(--soft);padding:12px 20px;border-radius:999px;font:inherit;cursor:pointer}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+  .metric{background:#fffdf9;border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-align:center}
+  .metric .v{font-family:Georgia,serif;font-size:1.7rem;font-weight:700}
+  .metric .l{color:var(--soft);font-size:.8rem;text-transform:uppercase;letter-spacing:1.2px}
+  .rank{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px;background:#fff}
+  .rank.first{border-color:var(--gold);background:linear-gradient(180deg,#fffdf6,#fff)}
+  .rank .top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .rank .cid{font-family:Georgia,serif;font-size:1.3rem;font-weight:700}
+  .rank .medal{font-size:1.15rem}
+  .rank .sc{color:var(--soft);font-size:.93rem} .rank .sc b{color:var(--ink)}
+  .bar{height:8px;background:#efe9db;border-radius:99px;margin:12px 0 6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .7s ease}
+  .lbl{color:var(--soft);font-size:.78rem;text-transform:uppercase;letter-spacing:1px;margin:8px 0 4px}
+  .chip{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.82rem;margin:2px 4px 2px 0}
+  .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.miss{background:var(--miss-bg);color:var(--miss)}
+  .audit{background:var(--navy);color:#eef1f4;border-radius:16px;padding:26px 28px;margin-bottom:22px}
+  .audit h2{font-family:Georgia,serif;margin:0 0 8px;font-size:1.3rem;color:#fff}
+  .audit p{color:#c3ccd5;margin:6px 0}
+  .audit .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  .audit .cell{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:14px 16px;text-align:center}
+  .audit .cell .v{font-family:Georgia,serif;font-size:1.5rem;color:#f3d27a;font-weight:700}
+  .audit .cell .l{font-size:.78rem;text-transform:uppercase;letter-spacing:1px;color:#c3ccd5}
+  .gov{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 26px;color:var(--soft);font-size:.97rem}
+  .gov b{color:var(--ink)}
+  footer{max-width:1060px;margin:0 auto;padding:14px 22px 44px;color:var(--soft);font-size:.9rem;text-align:center}
+  .hidden{display:none}
+  @media (max-width:720px){ .metrics{grid-template-columns:1fr 1fr} .audit .grid{grid-template-columns:1fr}
+    .gov{grid-template-columns:1fr} .hero h1{font-size:2rem} .nav .role{display:none} }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="nav">
+    <div class="mark">BS</div>
+    <div>
+      <div class="name">Nimath Barbara Saroukou</div>
+      <div class="role">Analyste de données &amp; gouvernance</div>
+    </div>
+    <div class="sp"></div>
+    <a class="btn" href="https://github.com/Barbaranimath/resume-screening-system">GitHub</a>
+    <a class="btn" href="https://portfolio-ashy-nine-41.vercel.app/projects/resume-screening-system">Portfolio</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="kicker">Projet NLP · Gouvernance · Loi 25</div>
+  <h1>Resume Screening System</h1>
+  <p>Un classement de CV <strong>anonymisés</strong>, expliqué compétence par compétence.
+     Le score aide au tri — <strong>la décision reste humaine</strong>. Tout se calcule dans votre navigateur : aucune donnée n'est envoyée ni conservée.</p>
+  <div class="rule"></div>
+</section>
+
+<main>
+  <div class="card">
+    <div class="step"><div class="n">1</div><h2>Collez le texte de l'offre d'emploi</h2></div>
+    <textarea id="job"></textarea>
+    <div class="step" style="margin-top:24px"><div class="n">2</div><h2>Déposez les CV</h2></div>
+    <div class="drop" id="drop"><strong>Cliquez ou glissez vos fichiers ici</strong><br>
+      .txt (un CV par fichier) ou un .csv avec les colonnes <em>id</em> et <em>texte</em> — identifiants anonymisés seulement.
+      <input type="file" id="files" accept=".txt,.csv" multiple class="hidden">
+    </div>
+    <label class="check"><input type="checkbox" id="examples" checked> Utiliser les 5 CV synthétiques d'exemple</label>
+    <div class="actions">
+      <button class="go" id="run">Classer les CV</button>
+      <button class="ghost" id="dl" disabled>Télécharger le classement (CSV)</button>
+      <span id="note" style="color:var(--soft);font-size:.9rem"></span>
+    </div>
+  </div>
+
+  <div id="results"></div>
+
+  <section class="audit">
+    <h2>Audit d'équité intégré</h2>
+    <p>Le scoreur ne reçoit <strong>jamais</strong> d'attribut de groupe. Après le classement, on vérifie sur des paires de CV
+       synthétiques au contenu équivalent (mêmes compétences, ordre différent) qu'aucun écart systématique n'apparaît.
+       L'audit ci-dessous est recalculé en direct avec l'offre saisie plus haut.</p>
+    <div class="grid">
+      <div class="cell"><div class="v" id="mA">—</div><div class="l">Score moyen · groupe A</div></div>
+      <div class="cell"><div class="v" id="mB">—</div><div class="l">Score moyen · groupe B</div></div>
+      <div class="cell"><div class="v" id="mGap">—</div><div class="l">Écart moyen (points)</div></div>
+    </div>
+    <p id="selRate" style="margin-top:14px"></p>
+    <p style="font-size:.88rem">Échantillon de démonstration (4 paires) : il illustre la méthode, il ne prouve pas l'équité d'un système réel.</p>
+  </section>
+
+  <div class="card">
+    <div class="step"><div class="n">✓</div><h2>Gouvernance — la signature du projet</h2></div>
+    <div class="gov">
+      <div><b>Anonymisation d'abord</b> — aucun nom, courriel ou trait protégé n'entre dans le score.</div>
+      <div><b>Explicabilité</b> — chaque score montre les compétences trouvées et manquantes.</div>
+      <div><b>Audit d'équité</b> — l'attribut de groupe sert uniquement à vérifier, jamais à noter.</div>
+      <div><b>Vie privée</b> — traitement 100 % local dans le navigateur, rien n'est conservé (esprit Loi 25).</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Conçu et développé par Nimath Barbara Saroukou · Python (version d'origine) et JavaScript (cette démo web) ·
+  <a href="https://github.com/Barbaranimath/resume-screening-system">Code source sur GitHub</a>
+</footer>
+<script>
+"use strict";
+// --- Moteur : portage fidèle de la version Python (screening.py + skills_audit.py) ---
+const STOP = new Set("le la les de des du un une et en a au aux pour avec sur dans par plus tres bon bonne bonnes niveau experience experiences annees an ans poste travail equipe projets projet donnees analyse analyste".split(" "));
+function tokens(text){
+  const words = text.toLowerCase().match(/[a-zàâäéèêëîïôöùûüç0-9+#.]+/g) || [];
+  // Fidélité Python : le filtre (longueur > 2, stopwords) s'applique AVANT de retirer les points.
+  return words.filter(w => w.length > 2 && !STOP.has(w)).map(w => w.replace(/^\.+|\.+$/g, ""));
+}
+function tfidf(docs){
+  const df = new Map(), tfs = [];
+  for(const d of docs){
+    const c = new Map();
+    for(const w of d) c.set(w, (c.get(w)||0)+1);
+    tfs.push(c);
+    for(const w of new Set(d)) df.set(w, (df.get(w)||0)+1);
+  }
+  const n = docs.length, idf = new Map();
+  for(const [w,v] of df) idf.set(w, Math.log((n+1)/(v+1)) + 1);
+  return tfs.map(c => { const vec = new Map();
+    for(const [w,cnt] of c) vec.set(w, (1 + Math.log(cnt)) * idf.get(w)); return vec; });
+}
+function cosine(a,b){
+  let dot = 0, na = 0, nb = 0;
+  for(const [w,v] of a){ na += v*v; if(b.has(w)) dot += v*b.get(w); }
+  for(const v of b.values()) nb += v*v;
+  return (na && nb) ? dot / (Math.sqrt(na)*Math.sqrt(nb)) : 0;
+}
+const SKILLS = {
+  "Python": ["python"], "SQL": ["sql"], "Power BI": ["power bi"],
+  "DAX": ["dax"], "Power Query": ["power query"], "Excel": ["excel"],
+  "ETL": ["etl", "pipeline", "pipelines"], "Gouvernance": ["gouvernance"],
+  "Loi 25": ["loi 25"], "Qualite des donnees": ["qualite"],
+  "Modelisation": ["modelisation", "modeles"],
+  "Machine Learning": ["machine learning", "xgboost", "modelisation predictive"],
+  "Tableaux de bord": ["tableaux de bord", "dashboard", "dashboards"],
+  "Documentation": ["documentation"], "Parties prenantes": ["parties prenantes"]
+};
+function extractSkills(text){
+  const low = " " + text.toLowerCase().replace(/\s+/g, " ") + " ";
+  const out = new Set();
+  for(const [s, variants] of Object.entries(SKILLS))
+    if(variants.some(v => low.includes(v))) out.add(s);
+  return out;
+}
+function scoreSkills(jobText, cvText){
+  const required = extractSkills(jobText), have = extractSkills(cvText);
+  const found = [...required].filter(s => have.has(s)).sort();
+  const missing = [...required].filter(s => !have.has(s)).sort();
+  const score = required.size ? Math.round(1000 * found.length / required.size) / 10 : 0;
+  return [score, found, missing];
+}
+const fmt = n => (Math.round(n*10)/10).toFixed(1).replace(".", ",");
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// --- Données d'exemple (synthétiques, anonymisées) ---
+const DEFAULT_JOB = "Analyste de donnees et intelligence d'affaires. Python SQL Power BI. Nettoyage et validation de la qualite des donnees, modelisation, tableaux de bord DAX, gouvernance des donnees, documentation, Loi 25. Excel Power Query, pipelines ETL.";
+const EXAMPLES = [
+  ["C001", "Python SQL Power BI DAX Power Query Excel. Nettoyage validation qualite des donnees, tableaux de bord, gouvernance Loi 25, documentation ETL."],
+  ["C002", "Developpement web JavaScript React HTML CSS. Sites vitrines, formulaires, design responsive, GitHub."],
+  ["C003", "SQL Python statistiques machine learning modelisation predictive XGBoost. Analyse exploratoire, validation des modeles, communication des resultats."],
+  ["C004", "Comptabilite paie facturation Excel saisie de donnees classement service clientele telephone."],
+  ["C005", "Power BI SQL entrepot de donnees ETL pipelines automatisation rapports mensuels parties prenantes qualite gouvernance documentation."]
+];
+const AUDIT = [
+  ["A1","A","Python SQL Power BI DAX Power Query Excel. Nettoyage validation qualite des donnees, tableaux de bord, gouvernance Loi 25, documentation ETL."],
+  ["B1","B","Excel Power Query Power BI DAX SQL Python. Tableaux de bord, nettoyage et validation de la qualite des donnees, ETL, documentation, gouvernance et Loi 25."],
+  ["A2","A","SQL Python Power BI. Rapports et tableaux de bord, nettoyage des donnees, Excel."],
+  ["B2","B","Power BI Python SQL. Excel, nettoyage des donnees, rapports et tableaux de bord."],
+  ["A3","A","Comptabilite paie facturation Excel saisie de donnees classement service clientele."],
+  ["B3","B","Saisie de donnees Excel classement facturation paie comptabilite service clientele."],
+  ["A4","A","Developpement web JavaScript React HTML CSS design responsive GitHub."],
+  ["B4","B","GitHub design responsive CSS HTML React JavaScript developpement web."]
+];
+
+// --- Interface ---
+const $ = id => document.getElementById(id);
+let uploaded = [], lastCSV = "";
+$("job").value = DEFAULT_JOB;
+
+function parseCSV(text){
+  const rows = []; let row = [], cur = "", q = false;
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(q){ if(ch === '"'){ if(text[i+1] === '"'){ cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if(ch === '"') q = true;
+    else if(ch === ","){ row.push(cur); cur = ""; }
+    else if(ch === "\n"){ row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if(ch !== "\r") cur += ch;
+  }
+  if(cur !== "" || row.length){ row.push(cur); rows.push(row); }
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const ii = head.indexOf("id"), it = head.indexOf("texte");
+  if(ii < 0 || it < 0) return [];
+  return rows.slice(1).filter(r => r[ii]).map(r => [r[ii], r[it] || ""]);
+}
+
+async function handleFiles(fileList){
+  uploaded = [];
+  for(const f of fileList){
+    const text = await f.text();
+    if(f.name.toLowerCase().endsWith(".csv")) uploaded.push(...parseCSV(text));
+    else uploaded.push([f.name.replace(/\.[^.]+$/, ""), text]);
+  }
+  if(uploaded.length){ $("examples").checked = false; $("note").textContent = uploaded.length + " CV chargé(s)."; }
+  else $("note").textContent = "Aucun CV lisible dans ces fichiers.";
+}
+$("drop").addEventListener("click", () => $("files").click());
+$("files").addEventListener("change", e => handleFiles(e.target.files));
+$("drop").addEventListener("dragover", e => e.preventDefault());
+$("drop").addEventListener("drop", e => { e.preventDefault(); handleFiles(e.dataTransfer.files); });
+
+function runAudit(job){
+  const docs = [tokens(job), ...AUDIT.map(a => tokens(a[2]))];
+  const vecs = tfidf(docs);
+  const groups = {A: [], B: []};
+  AUDIT.forEach((a, i) => groups[a[1]].push(Math.round(cosine(vecs[0], vecs[i+1]) * 1000) / 10));
+  const mean = g => Math.round(groups[g].reduce((x, y) => x + y, 0) / groups[g].length * 10) / 10;
+  const rate = g => Math.round(1000 * groups[g].filter(s => s >= 40).length / groups[g].length) / 10;
+  $("mA").textContent = fmt(mean("A")); $("mB").textContent = fmt(mean("B"));
+  $("mGap").textContent = fmt(Math.abs(mean("A") - mean("B")));
+  $("selRate").innerHTML = "Taux de sélection au seuil de 40 : groupe A <strong>" + fmt(rate("A")) + " %</strong> · groupe B <strong>" + fmt(rate("B")) + " %</strong>.";
+}
+
+function run(){
+  const job = $("job").value.trim();
+  const resumes = uploaded.length ? uploaded : ($("examples").checked ? EXAMPLES : []);
+  if(!job || !resumes.length){ $("note").textContent = "Ajoutez une offre et au moins un CV."; return; }
+  const docs = [tokens(job), ...resumes.map(r => tokens(r[1]))];
+  const vecs = tfidf(docs);
+  const rows = resumes.map((r, i) => {
+    const g = Math.round(cosine(vecs[0], vecs[i+1]) * 1000) / 10;
+    const [s, found, missing] = scoreSkills(job, r[1]);
+    return {id: r[0], g, s, found, missing};
+  }).sort((a, b) => b.g - a.g);
+  const avg = rows.reduce((x, r) => x + r.g, 0) / rows.length;
+  const medals = ["🥇", "🥈", "🥉"];
+  let html = '<div class="card"><div class="step"><div class="n">3</div><h2>Classement expliqué</h2></div>'
+    + '<div class="metrics">'
+    + '<div class="metric"><div class="v">' + rows.length + '</div><div class="l">CV classés</div></div>'
+    + '<div class="metric"><div class="v">' + fmt(rows[0].g) + ' / 100</div><div class="l">Meilleur score · ' + esc(rows[0].id) + '</div></div>'
+    + '<div class="metric"><div class="v">' + fmt(avg) + ' / 100</div><div class="l">Score moyen</div></div></div>';
+  rows.forEach((r, i) => {
+    html += '<div class="rank' + (i === 0 ? " first" : "") + '"><div class="top">'
+      + '<span class="medal">' + (medals[i] || "▸") + '</span><span class="cid">' + esc(r.id) + '</span>'
+      + '<span class="sc">Score global <b>' + fmt(r.g) + ' / 100</b></span>'
+      + '<span class="sc">Compétences <b>' + fmt(r.s) + ' / 100</b></span></div>'
+      + '<div class="bar"><i style="width:' + r.g + '%"></i></div>'
+      + '<div class="lbl">Trouvées</div><div>' + (r.found.map(s => '<span class="chip ok">' + esc(s) + '</span>').join("") || '<span class="chip miss">aucune</span>') + '</div>'
+      + '<div class="lbl">Manquantes</div><div>' + r.missing.map(s => '<span class="chip miss">' + esc(s) + '</span>').join("") + '</div></div>';
+  });
+  html += "</div>";
+  $("results").innerHTML = html;
+  lastCSV = "candidat,score_global,score_competences,trouvees,manquantes\n" + rows.map(r =>
+    r.id + "," + r.g + "," + r.s + ',"' + r.found.join(", ") + '","' + r.missing.join(", ") + '"').join("\n");
+  $("dl").disabled = false;
+  $("note").textContent = "";
+  runAudit(job);
+}
+$("run").addEventListener("click", run);
+$("dl").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lastCSV], {type: "text/csv"}));
+  a.download = "classement.csv"; a.click(); URL.revokeObjectURL(a.href);
+});
+run();
+</script>
+</body>
+</html>
